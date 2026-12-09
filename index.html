@@ -57,6 +57,7 @@
   /* SKILLS */
   .skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
   .skillcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .skillcard .from{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-weight:700;font-size:14px;color:var(--green)}
   .skillcard h3{font-size:15px;color:var(--brand);margin-bottom:12px;display:flex;align-items:center;gap:8px}
   .chip{display:inline-block;background:color-mix(in srgb,var(--brand) 12%,transparent);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:5px 12px;font-size:12.5px;margin:3px 4px 3px 0}
 
@@ -316,26 +317,39 @@
     <h2 class="title">Services <span>I offer</span></h2>
     <p class="sub">Available for freelance & contract work across these areas. Scope-based — let's talk and I'll tailor a quote.</p>
     <div class="skillgrid">
+      <div class="skillcard"><h3>◆ Websites &amp; Landing Pages</h3>
+        <p style="color:var(--muted);font-size:14px;margin:0">Mobile-first websites for clinics, doctors &amp; small businesses — services, profiles, booking/WhatsApp, FAQ, articles, basic SEO.</p>
+        <p class="from">From $300</p>
+      </div>
       <div class="skillcard"><h3>◆ SAP ERP / ABAP</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">Enhancements, reports, function modules, OO classes, SmartForms/Adobe Form, IS-H/ISH-Med &amp; MM, debugging &amp; root-cause analysis, ATC remediation.</p>
+        <p class="from">From $30 / hour</p>
       </div>
       <div class="skillcard"><h3>◆ Full-Stack Web Apps</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">Custom systems from scratch — POS, clinic/HIS, dashboards, admin panels. React + TypeScript + Node/Express + PostgreSQL, with auth &amp; RBAC.</p>
+        <p class="from">From $1,500</p>
       </div>
       <div class="skillcard"><h3>◆ IoT &amp; Monitoring</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">Sensor-to-dashboard solutions: ESP8266/ESP32 + MQTT + PostgreSQL, real-time dashboard, threshold alerting, reports.</p>
+        <p class="from">From $800</p>
       </div>
       <div class="skillcard"><h3>◆ AI / Automation</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">LLM/RAG assistants, speech-to-text integration, document-generation pipelines, and workflow automation tooling.</p>
+        <p class="from">From $800</p>
       </div>
       <div class="skillcard"><h3>◆ Technical Documentation</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">Functional &amp; technical specs (FS/TS/TD), test scripts, timelines, and solution proposals — clear &amp; traceable.</p>
+        <p class="from">From $150 / document</p>
       </div>
       <div class="skillcard"><h3>◆ Maintenance &amp; Support</h3>
         <p style="color:var(--muted);font-size:14px;margin:0">Ongoing bug fixes, enhancements, and monitoring for existing SAP objects or web apps — retainer or per-task.</p>
+        <p class="from">From $100 / month</p>
       </div>
     </div>
-    <p style="margin-top:22px;color:var(--muted);font-size:14px">💬 Pricing is tailored to scope &amp; complexity — <a href="#contact" style="color:var(--brand);font-weight:600">get in touch for a quote</a>.</p>
+    <div style="margin-top:26px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+      <a href="https://wa.me/6285719489420?text=Hi%20Aviev%2C%20I%27d%20like%20a%20quote%20for%20a%20project." target="_blank" rel="noopener" style="background:var(--brand);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">💬 Request a Quote</a>
+      <span style="color:var(--muted);font-size:14px">Starting prices — final quote depends on scope &amp; timeline. Local (IDR) pricing available.</span>
+    </div>
   </div>
 </section>
 
