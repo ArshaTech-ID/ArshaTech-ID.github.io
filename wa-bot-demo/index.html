@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Bot Pemesanan Galon via WhatsApp | Depot Segar Jaya</title>
+<meta name="description" content="Demo bot WhatsApp untuk pemesanan galon: pelanggan pesan lewat chat, kurir dapat tugas & update otomatis, admin pantau pesanan dan pembayaran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--wa:#00a884;--wa2:#008069;--wabg:#efeae2;--me:#d9fdd3;--ink:#111b21;--muted:#667781;--line:#e4e7eb;--bg:#f4f6f8;--card:#fff;--warn:#fff4d6;--warnb:#f0b429;--red:#e5484d;--blue:#2563eb;--r:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  .top{background:var(--wa2);color:#fff;padding:1rem 0}
+  .wrap{width:min(1280px,95%);margin-inline:auto}
+  .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .top h1{font-size:1.2rem;font-weight:800}
+  .top p{opacity:.85;font-size:.85rem}
+  .btn{border:0;border-radius:10px;padding:.55rem 1rem;font-weight:700;font-size:.85rem;transition:.15s}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .b-wa{background:var(--wa);color:#fff}.b-wa:hover:not(:disabled){background:var(--wa2)}
+  .b-blue{background:var(--blue);color:#fff}
+  .b-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .b-warn{background:var(--warnb);color:#3b2a00}
+  .b-light{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+
+  .guide{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem;margin:1.2rem 0;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start}
+  .guide ol{margin-left:1.1rem;color:#334}
+  .guide li{margin:.15rem 0}
+  .guide code{background:#eef7f4;padding:.05rem .35rem;border-radius:5px;font-size:.82rem}
+
+  .tabs{display:none;gap:.4rem;margin-bottom:.8rem}
+  .tab{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem;font-weight:700;position:relative}
+  .tab.on{background:var(--wa2);color:#fff;border-color:var(--wa2)}
+  .dot{position:absolute;top:6px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
+
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:1.2rem;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .phead{padding:.8rem 1rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .phead h2{font-size:.98rem;font-weight:800}
+  .phead small{color:var(--muted)}
+  .admin-panel{grid-column:1/-1}
+
+  /* WhatsApp phone */
+  .wa-head{background:var(--wa2);color:#fff;padding:.7rem 1rem;display:flex;align-items:center;gap:.7rem}
+  .ava{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.2rem;flex:none}
+  .wa-head b{display:block;font-size:.95rem}
+  .wa-head span{font-size:.75rem;opacity:.85}
+  .chat{height:520px;overflow-y:auto;background:var(--wabg);padding:.9rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+  .msg{max-width:82%;padding:.45rem .65rem .3rem;border-radius:9px;box-shadow:0 1px .5px rgba(0,0,0,.13);font-size:.88rem;word-wrap:break-word}
+  .msg .t{font-size:.66rem;color:var(--muted);text-align:right;margin-top:.15rem}
+  .msg.me{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+  .msg.bot{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+  .msg.sys{align-self:center;background:#fff8c5;font-size:.75rem;color:#5b4b00;box-shadow:none;max-width:92%;text-align:center}
+  .msg .proof{background:#eaf2ff;border-radius:6px;padding:.5rem;font-size:.8rem;color:#1e40af;margin-bottom:.2rem}
+  .qr{width:130px;height:130px;display:grid;grid-template-columns:repeat(21,1fr);background:#fff;padding:6px;border:1px solid var(--line);border-radius:6px;margin:.4rem 0}
+  .qr i{display:block}
+  .msg .inbtn{margin-top:.4rem;width:100%}
+  .typing{font-size:.75rem;color:#fff;opacity:.9;display:none}
+  .chips{display:flex;gap:.35rem;overflow-x:auto;padding:.5rem .6rem;background:#f0f2f5;border-top:1px solid var(--line)}
+  .chip{flex:none;background:#fff;border:1px solid #d1d7db;border-radius:999px;padding:.3rem .7rem;font-size:.76rem;color:#334;white-space:nowrap}
+  .chip:hover{border-color:var(--wa);color:var(--wa2)}
+  .inbar{display:flex;gap:.4rem;padding:.55rem .6rem;background:#f0f2f5}
+  .inbar input{flex:1;border:0;border-radius:20px;padding:.6rem .9rem;font:inherit;outline:none}
+  .round{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;font-size:1rem}
+  .send{background:var(--wa);color:#fff}
+  .attach{background:#fff;color:var(--muted)}
+
+  /* courier */
+  .clist{padding:1rem;display:grid;gap:.9rem;max-height:640px;overflow:auto}
+  .task{border:1px solid var(--line);border-radius:12px;padding:.9rem;display:grid;gap:.45rem;transition:.3s}
+  .task.flash{box-shadow:0 0 0 3px rgba(0,168,132,.4)}
+  .task .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .task h3{font-size:1rem}
+  .st{font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;white-space:nowrap}
+  .st-baru{background:#e7f0ff;color:#1d4ed8}.st-diterima{background:#efe7ff;color:#6d28d9}.st-berangkat{background:#fff0e0;color:#b45309}.st-selesai{background:#e6f6ef;color:#047857}.st-batal{background:#fde8e8;color:#b91c1c}
+  .ps-unpaid{background:#fde8e8;color:#b91c1c}.ps-waiting{background:#fff4d6;color:#8a5a00}.ps-paid{background:#e6f6ef;color:#047857}
+  .money{border-radius:10px;padding:.6rem .75rem;font-weight:700;font-size:.9rem}
+  .money.cash{background:var(--warn);border:1px solid var(--warnb);color:#5b3d00}
+  .money.tf{background:#eef4ff;color:#1e3a8a}
+  .money.paid{background:#e6f6ef;color:#065f46}
+  .update{background:#fde8e8;border:2px solid var(--red);border-radius:10px;padding:.65rem .75rem;color:#7f1d1d;font-weight:600;display:grid;gap:.45rem;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(229,72,77,.18)}}
+  .acts{display:flex;gap:.45rem;flex-wrap:wrap}
+  .chk{display:flex;gap:.5rem;align-items:center;font-size:.82rem;font-weight:600;background:#fafafa;border:1px dashed #cbd2d9;border-radius:8px;padding:.45rem .6rem}
+  .empty{color:var(--muted);text-align:center;padding:2rem 1rem}
+  .meta{color:var(--muted);font-size:.8rem}
+
+  /* admin */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;padding:1rem}
+  .kpi{background:var(--bg);border-radius:12px;padding:.8rem}
+  .kpi b{display:block;font-size:1.2rem}
+  .kpi span{font-size:.75rem;color:var(--muted)}
+  .tblw{overflow:auto;padding:0 1rem 1rem}
+  table{width:100%;border-collapse:collapse;min-width:820px;font-size:.84rem}
+  th,td{text-align:left;padding:.6rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfc}
+  .alerts{margin:0 1rem 1rem;display:grid;gap:.5rem}
+  .alert{background:#fde8e8;border-left:4px solid var(--red);border-radius:8px;padding:.6rem .8rem;font-size:.84rem;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+  .sub-h{padding:0 1rem .4rem;font-weight:800;font-size:.9rem}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:10px;z-index:99;transition:.3s;font-weight:600}
+  .toast.show{transform:translateX(-50%)}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:1.6rem 0}
+
+  @media (max-width:980px){
+    .tabs{display:flex}
+    .grid{grid-template-columns:1fr}
+    .panel{display:none}
+    .panel.on{display:block}
+    .admin-panel{grid-column:auto}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .chat{height:calc(100vh - 330px);min-height:380px}
+    .guide{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <div><h1>💧 Demo Bot Pemesanan Galon via WhatsApp</h1><p>Depot Air Segar Jaya (contoh) · Pelanggan ↔ Bot ↔ Kurir ↔ Admin</p></div>
+  <button class="btn b-light" onclick="resetDemo()">↺ Reset Demo</button>
+</div></div>
+
+<div class="wrap">
+  <div class="guide">
+    <div style="font-size:1.8rem">🧪</div>
+    <div>
+      <b>Coba skenario ini (kasus nyata: kurir tidak tahu pelanggan ganti ke bayar tunai):</b>
+      <ol>
+        <li>Ketik <code>pak mau pesen aqua 1 ke blok SE 5 No 7</code>, isi nama, pilih <code>transfer</code>, lalu <code>ya</code></li>
+        <li>Lihat tugas baru muncul di panel <b>Kurir</b>, klik <b>Terima Tugas</b> lalu <b>Berangkat</b></li>
+        <li>Di chat, ketik <code>maaf bayarnya cash, uangnya 50rb</code></li>
+        <li>Kurir langsung dapat <b>⚠️ UPDATE</b> dan wajib konfirmasi. Tugas tidak bisa diselesaikan sebelum kurir centang <b>uang diterima</b>.</li>
+      </ol>
+      <p class="meta" style="margin-top:.4rem">Semua data hanya simulasi di browser. Tombol cepat di bawah chat bisa dipakai untuk mencoba tanpa mengetik.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="pCust" onclick="showTab(this)">📱 Pelanggan</button>
+    <button class="tab" data-p="pCour" onclick="showTab(this)">🛵 Kurir<span class="dot" id="dotCour"></span></button>
+    <button class="tab" data-p="pAdm" onclick="showTab(this)">📊 Admin</button>
+  </div>
+
+  <div class="grid">
+    <!-- CUSTOMER -->
+    <div class="panel on" id="pCust">
+      <div class="wa-head">
+        <div class="ava">💧</div>
+        <div style="flex:1"><b>Depot Segar Jaya</b><span id="waStatus">online · bot otomatis 24 jam</span><div class="typing" id="typing">sedang mengetik...</div></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chips"></div>
+      <form class="inbar" onsubmit="sendForm(event)">
+        <button type="button" class="round attach" title="Kirim bukti transfer" onclick="sendProof()">📎</button>
+        <input id="inp" autocomplete="off" placeholder="Ketik pesan">
+        <button class="round send" type="submit" aria-label="Kirim">➤</button>
+      </form>
+    </div>
+
+    <!-- COURIER -->
+    <div class="panel" id="pCour">
+      <div class="phead"><div><h2>🛵 Aplikasi Kurir</h2><small>Login sebagai: Alfian</small></div><small id="courCount"></small></div>
+      <div class="clist" id="clist"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="panel admin-panel" id="pAdm">
+      <div class="phead"><div><h2>📊 Dashboard Admin</h2><small>Pantau pesanan, pembayaran, kurir & keluhan</small></div></div>
+      <div class="kpis">
+        <div class="kpi"><b id="kOrd">0</b><span>Pesanan hari ini</span></div>
+        <div class="kpi"><b id="kRev">Rp0</b><span>Omzet sudah dibayar</span></div>
+        <div class="kpi"><b id="kCash">Rp0</b><span>Uang tunai di kurir (belum setor)</span></div>
+        <div class="kpi"><b id="kVerif">0</b><span>Transfer menunggu verifikasi</span></div>
+        <div class="kpi"><b id="kDebt">Rp0</b><span>Belum bayar (bayar nanti)</span></div>
+        <div class="kpi"><b id="kCust">0</b><span>Pelanggan tersimpan</span></div>
+      </div>
+      <div class="alerts" id="alerts"></div>
+      <div class="tblw" id="otable"></div>
+    </div>
+  </div>
+</div>
+
+<footer>Demo untuk portofolio — designed & built by Aviev Avivy · arshatech-id.github.io</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== CONFIG ===== */
+const COURIER = 'Alfian';
+const BANK = ['BCA 1234567890 a.n. Segar Jaya', 'BRI 0987654321 a.n. Segar Jaya'];
+// Urutan penting: yang lebih spesifik (kemasan, gas) dicocokkan dulu sebelum galon
+const LEMIN = '(?:le ?min(?:erale?)?|lemin)';
+const PRODUCTS = [
+  {id:'aq220', cat:'kemasan', short:'Aqua 220 ml', name:'Aqua 220 ml (dus)', price:26000, key:'aqua\\s*220\\s*(?:ml)?'},
+  {id:'aq330', cat:'kemasan', short:'Aqua 330 ml', name:'Aqua 330 ml (dus)', price:42000, key:'aqua\\s*330\\s*(?:ml)?'},
+  {id:'aq600', cat:'kemasan', short:'Aqua 600 ml', name:'Aqua 600 ml (dus)', price:53000, key:'aqua\\s*600\\s*(?:ml)?'},
+  {id:'aqgls', cat:'kemasan', short:'Aqua gelas', name:'Aqua gelas (dus)', price:36000, key:'aqua\\s*gelas'},
+  {id:'vit220', cat:'kemasan', short:'VIT 220 ml', name:'VIT 220 ml (dus)', price:22000, key:'vit\\s*220\\s*(?:ml)?'},
+  {id:'vit330', cat:'kemasan', short:'VIT 330 ml', name:'VIT 330 ml (dus)', price:33000, key:'vit\\s*330\\s*(?:ml)?'},
+  {id:'vit550', cat:'kemasan', short:'VIT 550 ml', name:'VIT 550 ml (dus)', price:36000, key:'vit\\s*550\\s*(?:ml)?', stock:'out'},
+  {id:'vitgls', cat:'kemasan', short:'VIT gelas', name:'VIT gelas (dus)', price:26000, key:'vit\\s*gelas'},
+  {id:'aspen', cat:'kemasan', short:'Aspen 250/700 ml', name:'Aspen 250/700 ml (dus)', price:22000, key:'aspen', stock:'low'},
+  {id:'crgls', cat:'kemasan', short:'Crystalin gelas', name:'Crystalin gelas (dus)', price:25000, key:'crystal+ine?\\s*gelas'},
+  {id:'lem330', cat:'kemasan', short:'Le Minerale 330 ml', name:'Le Minerale 330 ml (dus)', price:42000, key:LEMIN+'\\s*330\\s*(?:ml)?'},
+  {id:'pl600', cat:'kemasan', short:'Pure Life 600 ml', name:'Pure Life 600 ml (dus)', price:54000, key:'pure ?life\\s*600\\s*(?:ml)?', stock:'out'},
+  {id:'o2', cat:'kemasan', short:'Super O2', name:'Super O2 (dus)', price:22000, key:'super ?o2|o2'},
+  {id:'gas3', cat:'gas', short:'Melon 3 kg', name:'Gas Melon 3 kg', price:20000, key:'gas\\s*(?:melon|elpiji\\s*)?3\\s*kg|gas\\s*melon|melon|elpiji\\s*3|3\\s*kg'},
+  {id:'gas55', cat:'gas', short:'5,5 kg', name:'Gas 5,5 kg', price:125000, key:'(?:gas\\s*)?5[,.]5\\s*kg|bright ?gas'},
+  {id:'gas12', cat:'gas', short:'12 kg', name:'Gas 12 kg', price:250000, key:'(?:gas\\s*)?12\\s*kg'},
+  {id:'aqua', cat:'galon', short:'Aqua', name:'Aqua Galon', price:22500, key:'aqua'},
+  {id:'crys', cat:'galon', short:'Crystalin', name:'Crystalin Galon', price:22500, key:'crystal+ine?'},
+  {id:'lem', cat:'galon', short:'Lemin', name:'Le Minerale Galon', price:23000, key:LEMIN},
+  {id:'pl', cat:'galon', short:'Pure Life', name:'Pure Life Galon', price:23000, key:'pure ?life'},
+  {id:'cleo', cat:'galon', short:'Cleo', name:'Cleo Galon', price:24000, key:'cleo'},
+  {id:'pris', cat:'galon', short:'Pristine', name:'Pristine Galon', price:25500, key:'pristine'},
+  {id:'vit', cat:'galon', short:'VIT', name:'VIT Galon', price:18000, key:'vit'},
+  {id:'ro', cat:'galon', short:'RO (isi ulang)', name:'Galon Isi Ulang RO', price:7000, areaPrice:6000, key:'ro|isi ?ulang|refill'}
+];
+const CATN = {galon:'Galon', gas:'Gas', kemasan:'Air Kemasan (per dus)'};
+const listCat = c => PRODUCTS.filter(p => p.cat === c);
+// Harga khusus per wilayah (contoh: Blok S* = cluster Sriwijaya)
+const isSriwijaya = a => /^blok\s*s/i.test(a || '');
+const NW = 'satu|dua|tiga|empat|lima|sepuluh';
+const NWV = {satu:1,dua:2,tiga:3,empat:4,lima:5,sepuluh:10};
+const STATUS = {baru:'Baru', diterima:'Diambil kurir', berangkat:'Dalam perjalanan', selesai:'Selesai', batal:'Batal'};
+const PAYST = {unpaid:'Belum bayar', waiting:'Cek bukti', paid:'Lunas'};
+const CHIPS = ['pagi boleh tau list harga?','pak mau pesen aqua 1 ke blok SE 5 No 7','pesan gas 3kg 2','harga vit 550ml berapa?','Aviev','transfer','ya','maaf bayarnya cash, uangnya 50rb','tunai aja nanti','status pesanan','pesan seperti biasa','pesan 2 galon','batal'];
+const DROP = ['ditaruh di depan pintu','dititip ke satpam','dititip ke tetangga','ditaruh di teras / pagar'];
+
+/* ===== STATE ===== */
+const fresh = () => ({ver:2, chat:[], orders:[], customers:{}, alerts:[], draft:null, expectCash:null, seq:245});
+let S = (() => { try { const s = JSON.parse(localStorage.getItem('gb_state')); return s && s.ver===2 ? s : fresh(); } catch(e) { return fresh(); } })();
+const ME = '0812-0000-1111';
+const save = () => localStorage.setItem('gb_state', JSON.stringify(S));
+
+/* ===== HELPERS ===== */
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const now = () => new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const cap = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const P = id => PRODUCTS.find(p => p.id === id);
+const currentAddr = () => (S.draft && S.draft.addr) || (S.customers[ME] && S.customers[ME].address) || '';
+const priceOf = id => { const p = P(id); return p.areaPrice && isSriwijaya(currentAddr()) ? p.areaPrice : p.price; };
+const totalOf = items => items.reduce((a,i) => a + priceOf(i.id) * i.qty, 0);
+const itemsText = items => items.map(i => `${P(i.id).name} × ${i.qty}`).join(', ');
+const num = s => /^\d+$/.test(s) ? parseInt(s) : NWV[s];
+const activeOrder = () => S.orders.find(o => !['selesai','batal'].includes(o.status));
+const lastOrder = () => S.orders.find(o => o.status !== 'batal');
+const findO = id => S.orders.find(o => o.id === id);
+const profile = () => S.customers[ME];
+const debts = exceptId => S.orders.filter(o => o.payLater && o.payStatus!=='paid' && o.id!==exceptId);
+const arrearsOf = o => (o.arrears||[]).map(findO).filter(d => d && d.payStatus!=='paid');
+const dueOf = o => o.total + arrearsOf(o).reduce((a,d)=>a+d.total,0);
+const payBadge = o => (o.payLater && o.payStatus==='unpaid') ? (o.collect ? 'Belum bayar · kurir tagih' : o.payNext ? 'Belum bayar · di pesanan berikutnya' : 'Belum bayar') : PAYST[o.payStatus];
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ===== CHAT ===== */
+let busy = 0;
+function bot(text, extra){
+  busy++; const delay = 450 + busy * 380; $('typing').style.display='block';
+  setTimeout(() => { S.chat.push({from:'bot', text, time:now(), ...(extra||{})}); busy--; if(!busy) $('typing').style.display='none'; save(); renderChat(); }, delay);
+}
+function sys(text){ S.chat.push({from:'sys', text, time:now()}); }
+function send(text){
+  if(!text.trim()) return;
+  S.chat.push({from:'me', text, time:now()}); save(); renderChat();
+  handle(text);
+  save(); renderAll();
+}
+function sendForm(e){ e.preventDefault(); const v=$('inp').value; $('inp').value=''; send(v); }
+
+function renderChat(){
+  $('chat').innerHTML = S.chat.map((m,ix) => {
+    if(m.from==='sys') return `<div class="msg sys">${fmt(m.text)}</div>`;
+    let inner = '';
+    if(m.proof) inner += `<div class="proof">🧾 m-Transfer BERHASIL<br>${esc(m.proof)}</div>`;
+    if(m.text) inner += fmt(m.text);
+    if(m.qr){ const o=findO(m.qr); inner += `<div class="qr">${fakeQR(String(m.qr))}</div>` + (o && o.payStatus!=='paid' ? `<button class="btn b-wa inbtn" onclick="payQris(${m.qr})">✅ Simulasi bayar QRIS</button>` : '<div class="meta">✅ Sudah dibayar</div>'); }
+    return `<div class="msg ${m.from}">${inner}<div class="t">${m.time}${m.from==='me'?' ✓✓':''}</div></div>`;
+  }).join('');
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+function fakeQR(seed){ let h=0; for(const ch of seed) h=(h*31+ch.charCodeAt(0))>>>0; let out=''; for(let i=0;i<441;i++){ const x=i%21,y=Math.floor(i/21); const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13); let on; if(f){const fx=x>13?x-14:x,fy=y>13?y-14:y; on=fx===0||fx===6||fy===0||fy===6||(fx>1&&fx<5&&fy>1&&fy<5);} else { h=(h*1103515245+12345)>>>0; on=(h>>16)&1; } out+=`<i style="background:${on?'#111b21':'#fff'}"></i>`; } return out; }
+
+/* ===== PARSERS ===== */
+function extractAddress(t){
+  const m = t.match(/\b((?:blok|jl\.?|jalan|gang|gg\.?|perum(?:ahan)?|cluster|komplek|kompleks|apartemen|apt\.?)\s*[^,\n]*)/i);
+  if(!m) return {addr:null, rest:t};
+  const a = m[1].replace(/\s+(bayar\w*|tunai|cash|cod|transfer|tf|qris|uang\w*|atas nama|nama|ya|pak|bu|kak|mas|mba|ya?h)\b.*$/i,'').trim();
+  return {addr: a.charAt(0).toUpperCase() + a.slice(1), rest: t.replace(m[1], ' ')};
+}
+function extractItems(t){
+  const items = [];
+  const U = '(?:galon|gas|tabung|dus|pack|karton|krat|botol)';
+  for(const p of PRODUCTS){
+    const re = new RegExp(`(?:\\b(\\d+|${NW})\\s*(?:${U}\\s*)?)?\\b(?:${p.key})(?![a-z0-9])(?:\\s*(?:${U}\\s*)?(\\d+|${NW})\\b(?!\\s*(?:ml|kg|[,.]\\d)))?`, 'i');
+    const m = t.match(re);
+    if(m){ items.push({id:p.id, qty: num(String(m[1]||m[2]||'1').toLowerCase()) || 1}); t = t.replace(m[0], ' '); }
+  }
+  return items;
+}
+function extractPay(t){
+  if(/\b(tunai|cash|cesh|kes|cod|kontan|uang tunai)\b|bayar (di tempat|langsung|ke kurir)/i.test(t)) return 'tunai';
+  if(/\b(qris|qr|kyuris|scan|barcode|gopay|ovo|dana|shopeepay|e-?wallet)\b/i.test(t)) return 'qris';
+  if(/\b(transfer|trasfer|tranfer|tf|trf|m-?banking|bca|bri|bni|mandiri|rekening|rek)\b|via bank/i.test(t)) return 'transfer';
+  return null;
+}
+function extractCash(t, loose){
+  let m = t.match(/(\d+(?:[.,]\d{3})*)\s*(rb|ribu|k)\b/i);
+  if(!m) m = t.match(/(?:uang\w*|pecahan|duit\w*)\D{0,10}(\d+(?:[.,]\d{3})*)/i);
+  if(!m && loose) m = t.match(/(\d+(?:[.,]\d{3})*)/);
+  if(!m) return /\b(uang\s*)?pas\b/i.test(t) ? 'pas' : null;
+  let n = parseInt(m[1].replace(/[.,]/g,''));
+  if((m[2] && /rb|ribu|k/i.test(m[2])) || n < 1000) n *= 1000;
+  return n;
+}
+function extractName(t){
+  const m = t.match(/\b(?:nama(?:\s*saya)?|atas\s*nama|a\.n\.?)\s*:?\s*([a-z][a-z' ]{1,25})/i);
+  return m ? cap(m[1].trim().split(/\s+/).slice(0,3).join(' ')) : null;
+}
+function leftoverName(t){
+  const s = t.toLowerCase().replace(/\b(transfer|tf|tunai|cash|cod|qris|ya|iya|oke|ok|nama|saya|aku|kak|pak|bu|atas|bayar\w*)\b/g,' ').replace(/[^a-z' ]/g,' ').trim().replace(/\s+/g,' ');
+  return (s.length>=2 && s.length<=25 && s.split(' ').length<=3) ? cap(s) : null;
+}
+const isConfirm = t => /^\s*(ya+|iya+|y|yes|betul|benar|bener|ok|oke|okey|siap|sip|lanjut|gas)\b/i.test(t);
+const isGreeting = t => /^\s*(halo|hallo|hai|hi|p|ping|selamat|pagi|siang|sore|malam|assalam|permisi)\b/i.test(t);
+
+/* ===== BOT BRAIN ===== */
+const MENU = (cat='galon') => `Mau pesan ${CATN[cat].toLowerCase()} yang mana Kak? 💧\n` + listCat(cat).map((p,i)=>`${i+1}. ${p.short} – ${rp(priceOf(p.id))}${stockNote(p)}`).join('\n') + '\n\nBalas nomornya, atau contoh: **pesan aqua 2 ke Blok SE 5 No 7**\nKetik **list harga** untuk daftar lengkap.';
+const stockNote = p => p.stock==='out' ? ' (habis)' : p.stock==='low' ? ' (stok sedikit)' : '';
+function priceList(greet){
+  const pr = profile(), sri = isSriwijaya(currentAddr());
+  const line = p => `• ${p.short} ${rp(priceOf(p.id))}${stockNote(p)}${p.areaPrice ? (sri ? ' (harga khusus cluster Sriwijaya, blok Kakak)' : ` (Rp${p.areaPrice.toLocaleString('id-ID')} untuk cluster Sriwijaya)`) : ''}`;
+  return `${greet || 'Halo'} Kak${pr ? ' ' + pr.name : ''} 😊 Ini daftar harga kami:\n\n` +
+    Object.keys(CATN).map(c => `**${CATN[c]}**\n` + listCat(c).map(line).join('\n')).join('\n\n') +
+    '\n\nSebagian air kemasan stoknya sedikit atau habis. Mau pesan? Sebut saja, contoh: **pesan aqua 2 ke Blok SE 5 No 7**. Pembayaran tunai ke kurir, transfer, atau QRIS 💧';
+}
+function payLabel(o){
+  if(o.pay==='tunai') return `Tunai ke kurir${o.cash > o.total ? ` (uang ${rp(o.cash)}, kembalian ${rp(o.cash - o.total)})` : o.cash ? ' (uang pas)' : ''}`;
+  return o.pay==='qris' ? 'QRIS' : 'Transfer bank';
+}
+function payInstruction(o){
+  if(o.pay==='transfer') bot(`Silakan transfer **${rp(o.total)}** untuk #${o.id} ke:\n• ${BANK.join('\n• ')}\n\nKalau sudah, kirim foto bukti transfer (klik 📎) ya Kak 🙏`);
+  else if(o.pay==='qris') bot(`Silakan scan QRIS berikut, total **${rp(o.total)}**. Pembayaran terverifikasi otomatis ✅`, {qr:o.id});
+  else bot(`Bayar tunai **${rp(o.total)}** ke kurir ya Kak.${o.cash>o.total ? ` Kurir akan bawa kembalian **${rp(o.cash-o.total)}** 🙏` : ''}`);
+}
+
+function handle(raw){
+  const t = raw.trim(), low = t.toLowerCase();
+  const act = activeOrder();
+
+  /* --- balasan pelanggan setelah kurir mengabari "rumah kosong" --- */
+  const knocked = S.expectDrop && findO(S.expectDrop);
+  if(knocked && knocked.status==='berangkat'){
+    if(/\b(tunggu|sebentar|bentar|otw|lagi (di ?)?jalan|udah deket|ada orang|di rumah kok|keluar sebentar)\b/i.test(low)){
+      S.expectDrop = null;
+      knocked.pending = `📝 Pesan pelanggan:\n"${raw}"\n→ Mohon tunggu sebentar`;
+      flash(knocked.id);
+      return bot(`Siap Kak, sudah kami sampaikan ke kurir ${COURIER} untuk menunggu sebentar 🙏`);
+    }
+    if(/\b(taro|taruh|titip|titipin|simpan|letak|letakin|gantung|boleh|iya|ya|silakan|sok|oke|ok)\b|depan|belakang|samping|pagar|teras|satpam|tetangga|motor|garasi/i.test(low)){
+      S.expectDrop = null;
+      knocked.dropRequest = raw;
+      knocked.pending = `📝 Pesan pelanggan:\n"${raw}"\n→ Taruh barang sesuai permintaan, bayar nanti`;
+      flash(knocked.id);
+      return bot(`Siap Kak, sudah kami sampaikan ke kurir ${COURIER}: **"${raw}"** 🙏 Untuk pembayarannya kami kabari setelah barang ditaruh.`);
+    }
+  }
+
+  if(/\b(batal|cancel)\b|g[ae]?k jadi|nggak jadi|ga jadi/i.test(low)){
+    if(S.draft){ S.draft=null; return bot('Baik Kak, pesanan dibatalkan 🙏'); }
+    if(act){
+      if(['baru','diterima'].includes(act.status)){ act.status='batal'; act.pending='❌ Pesanan DIBATALKAN pelanggan, tidak perlu diantar'; flash(act.id); return bot(`Pesanan #${act.id} sudah kami batalkan ya Kak 🙏`); }
+      addAlert(act.id, 'Pelanggan minta batal, tetapi kurir sudah berangkat'); return bot(`Maaf Kak, kurir ${COURIER} sudah berangkat. Permintaan batal sudah kami teruskan ke admin 🙏`);
+    }
+    return bot('Belum ada pesanan yang aktif Kak 🙂');
+  }
+  if(/\badmin\b|komplain|keluhan|(kurir\w*.*(pergi|udah jalan))|belum (di)?(bayar|tagih)|blom|tidak ditagih|ga ditagih|bocor|rusak|salah kirim/i.test(low) && !extractPay(low)){
+    const o = act || lastOrder();
+    addAlert(o ? o.id : null, raw);
+    return bot('Mohon maaf atas kendalanya Kak 🙏 Pesan Kakak sudah kami teruskan ke admin & kurir. Admin akan segera menghubungi Kakak.');
+  }
+  if(/\bstatus\b|sampai mana|udah di ?mana|kapan (sampai|datang|nyampe)|lama banget/i.test(low)){
+    // Termasuk pesanan yang sudah diantar tapi belum lunas
+    const list = S.orders.filter(o => o.status!=='batal' && (!['selesai'].includes(o.status) || o.payStatus!=='paid'));
+    if(!list.length) return bot('Belum ada pesanan aktif atau tagihan yang belum dibayar Kak. Mau pesan sekarang? 😊');
+    list.forEach(o => {
+      bot(`Pesanan #${o.id}: **${STATUS[o.status]}**${o.dropPlace ? ` (${o.dropPlace})` : ''}\n${itemsText(o.items)} → ${o.addr}\nPembayaran: ${payLabel(o)} · **${payBadge(o)}**`);
+      if(o.status==='selesai' && o.payStatus==='unpaid'){
+        if(o.payLater && o.pay==='tunai') o.collect ? bot(`Kurir ${COURIER} akan mampir untuk ambil pembayaran ${rp(o.total)}, atau bisa dibayar sekalian di pesanan berikutnya 🙏`) : laterOptions(o);
+        else payInstruction(o);
+      }
+      if(o.payStatus==='waiting') bot(`Bukti transfer #${o.id} sudah kami terima, sedang dicek admin 🙏`);
+    });
+    return;
+  }
+
+  let {addr, rest} = extractAddress(t);
+  let items = extractItems(rest);
+  let pay = extractPay(rest);
+  const expectingCash = (S.draft && S.draft.expect==='cash') || S.expectCash;
+  let cash = extractCash(rest, expectingCash && !items.length);
+  const name = extractName(rest);
+  const usual = /(seperti|kayak|kaya|yang)\s*biasa/i.test(low);
+  const pr = profile();
+  if(usual && pr && pr.last){ items = pr.last.map(i=>({...i})); addr = addr || pr.address; pay = pay || pr.pay; }
+  const genericCat = items.length ? null : /galon/i.test(rest) ? 'galon' : /\b(gas|elpiji|lpg)\b/i.test(rest) ? 'gas' : /\b(kemasan|botol|dus|gelas)\b/i.test(rest) ? 'kemasan' : null;
+  const genericGalon = !!genericCat;
+  const wantsNew = /\b(lagi|baru)\b/i.test(low);
+
+  /* --- tanya harga / list harga (bukan pesan) --- */
+  const isOrderVerb = /\b(pesan|pesen|order|mau|antar|kirim|beli|minta)\b/i.test(low);
+  if(/\b(harga|berapa|list|daftar|pricelist|price|menu)\b/i.test(low) && !isOrderVerb && !(S.draft && S.draft.expect)){
+    const gw = low.match(/\b(pagi|siang|sore|malam)\b/);
+    if(items.length) return bot(items.map(i => { const p = P(i.id); return `• ${p.name}: **${rp(priceOf(p.id))}**${stockNote(p)}`; }).join('\n') + (items.some(i=>P(i.id).stock==='out') ? '\n\nYang habis bisa diganti alternatif lain ya Kak 🙏' : '\n\nMau sekalian pesan Kak? 😊'));
+    if(genericCat) return bot(MENU(genericCat));
+    return bot(priceList(gw ? cap(gw[1]) : null));
+  }
+
+  /* --- cek stok --- */
+  const out = items.filter(i => P(i.id).stock==='out');
+  if(out.length){
+    items = items.filter(i => P(i.id).stock!=='out');
+    const alt = [...new Set(out.map(i=>P(i.id).cat))].flatMap(c => listCat(c).filter(p => p.stock!=='out' && !out.some(o=>o.id===p.id))).slice(0,3);
+    bot(`Maaf Kak, **${out.map(i=>P(i.id).short).join(', ')}** sedang habis 🙏 Alternatif: ${alt.map(p=>`${p.short} ${rp(priceOf(p.id))}`).join(', ')}.`);
+    if(!items.length && !S.draft) return;
+  }
+  const low_ = items.filter(i => P(i.id).stock==='low');
+  if(low_.length) bot(`Catatan: stok ${low_.map(i=>P(i.id).short).join(', ')} tinggal sedikit, akan kami cek dulu ketersediaannya ya Kak 🙏`);
+
+  /* --- pelanggan memilih cara bayar untuk pesanan "bayar nanti" --- */
+  const debt = S.orders.find(o => o.payLater && o.payStatus==='unpaid');
+  const nextOrder = /pes[ae]n\s*(lagi|lg)|order\s*(lagi|lg)|sekalian|berikutnya|selanjutnya|\bnext\b/i.test(low);
+  if(debt && !S.draft && !items.length){
+    if(nextOrder) return payNextOrder(debt);
+    if(pay && (S.expectLater===debt.id || !act)) return settleLater(debt, pay);
+    if(S.expectLater===debt.id && /\b(nanti|ntar|entar|besok)\b/i.test(low)) return settleLater(debt, 'tunai');
+  }
+
+  /* --- update an order that's already been sent to the courier --- */
+  if(act && !S.draft && !(items.length && wantsNew) && (pay || cash!=null || addr || items.length)){
+    return updateOrder(act, {addr, items, pay, cash});
+  }
+
+  /* --- draft (new order) --- */
+  if(!S.draft && (items.length || genericGalon)){
+    S.draft = {items:[], addr:null, pay:null, cash:null, name: pr ? pr.name : null, expect:null, stage:null, gq:1};
+    if(pr && pr.address && !addr) S.draft.addrSuggest = pr.address;
+  }
+  if(S.draft){
+    const d = S.draft; let changed = false;
+    if(genericCat){ const g = rest.match(new RegExp(`\\b(\\d+|${NW})\\s*(?:galon|gas|tabung|dus|botol)`,'i')); d.gq = g ? num(g[1].toLowerCase()) || 1 : 1; d.items=[]; d.expect='product'; d.expectCat=genericCat; return bot(MENU(genericCat)); }
+    if(d.expect==='product' && /^\s*\d{1,2}\s*$/.test(low)){
+      const p = listCat(d.expectCat||'galon')[+low-1];
+      if(p && p.stock==='out') return bot(`Maaf Kak, ${p.short} sedang habis 🙏 Pilih nomor lain ya.`);
+      if(p) items=[{id:p.id, qty:d.gq||1}];
+    }
+    if(items.length){ d.items = items; changed = true; }
+    if(addr){ d.addr = addr; changed = true; }
+    else if(d.expect==='address' && d.addrSuggest && isConfirm(low)){ d.addr = d.addrSuggest; changed = true; }
+    else if(d.expect==='address' && !items.length && !pay && cash==null && t.length > 3 && !isConfirm(low)){ d.addr = t; changed = true; }
+    if(pay){ d.pay = pay; if(pay!=='tunai') d.cash = null; changed = true; }
+    if(cash!=null){ d.cash = cash; if(!d.pay) d.pay='tunai'; changed = true; }
+    if(name){ d.name = name; changed = true; }
+    else if(d.expect==='name'){ const n = leftoverName(t); if(n){ d.name = n; changed = true; } }
+    if(d.stage==='confirm' && !changed && isConfirm(low)) return createOrder();
+    if(changed) d.stage = null;
+    return askNext();
+  }
+
+  if(isConfirm(low)) return bot(act ? `Siap Kak 🙏 Status pesanan #${act.id}: **${STATUS[act.status]}**.` : 'Belum ada pesanan Kak 🙂\n\n' + MENU());
+  if(isGreeting(low)) return bot(`Halo Kak${pr ? ' ' + pr.name : ''}, selamat datang di Depot Segar Jaya 🙏 Kami jual galon, gas, dan air kemasan.\n\n` + MENU() + (pr && pr.last ? '\n\nAtau ketik **pesan seperti biasa** 😊' : ''));
+  if(/terima ?kasih|makasih|thanks|thx/i.test(low)) return bot('Sama-sama Kak 🙏💧');
+  return bot('Maaf Kak, saya belum paham 🙏\n\n' + MENU() + '\n\nKetik **admin** untuk bicara dengan admin.');
+}
+
+function askNext(){
+  const d = S.draft;
+  if(!d.items.length){ d.expect='product'; return bot(MENU()); }
+  if(!d.addr){ d.expect='address'; return bot(d.addrSuggest ? `Diantar ke alamat biasa, **${d.addrSuggest}**? Balas **ya**, atau ketik alamat lain 🏠` : 'Mau diantar ke alamat mana Kak? 🏠 (contoh: Blok SE 5 No 7)'); }
+  if(!d.name){ d.expect='name'; return bot('Boleh sebut nama Kakak untuk catatan pesanan? 😊'); }
+  if(!d.pay){ d.expect='pay'; return bot('Pembayarannya mau **tunai ke kurir**, **transfer**, atau **QRIS** Kak?'); }
+  const total = totalOf(d.items);
+  if(d.pay==='tunai' && d.cash==='pas') d.cash = total;
+  if(d.pay==='tunai' && d.cash==null){ d.expect='cash'; return bot(`Total **${rp(total)}**. Uangnya pecahan berapa Kak? Biar kurir siapkan kembalian 🙏 (balas **pas** kalau uang pas)`); }
+  if(d.pay==='tunai' && d.cash < total){ d.expect='cash'; d.cash=null; return bot(`Maaf Kak, uangnya kurang dari total ${rp(total)}. Pecahan berapa ya?`); }
+  d.expect=null; d.stage='confirm';
+  const tmp = {pay:d.pay, cash:d.cash, total};
+  bot(`Pesanannya saya catat ya Kak:\n${d.items.map(i=>`• ${P(i.id).name} × ${i.qty} = ${rp(priceOf(i.id)*i.qty)}`).join('\n')}\n📍 Antar ke: ${d.addr}\n👤 Nama: ${d.name}\n💰 Bayar: ${payLabel(tmp)}\n**Total: ${rp(total)}**\n\nSudah betul? Balas **ya** untuk proses.`);
+}
+
+function createOrder(){
+  const d = S.draft, total = totalOf(d.items);
+  const o = {id: ++S.seq, name:d.name, phone:ME, addr:d.addr, items:d.items, total, pay:d.pay, cash: d.pay==='tunai' ? d.cash : null,
+             payStatus:'unpaid', status:'baru', courier:null, pending:null, cashDeposited:false, created:Date.now()};
+  S.orders.unshift(o);
+  S.customers[ME] = {name:d.name, phone:ME, address:d.addr, pay:d.pay, last:d.items, orders:(profile()?.orders||0)+1};
+  S.draft = null;
+  bot(`Siap Kak ${o.name}, pesanan **#${o.id}** sudah dicatat dan langsung diteruskan ke kurir 🛵`);
+  const old = debts(o.id);
+  if(old.length && o.pay==='tunai'){
+    o.arrears = old.map(d => d.id);
+    const due = dueOf(o);
+    bot(`Ada tagihan sebelumnya ${old.map(d=>`#${d.id} ${rp(d.total)}`).join(', ')} 🙏 Sekalian dibayar tunai ke kurir ya Kak, total **${rp(due)}**.` + (o.cash >= due ? (o.cash > due ? ` Kembalian ${rp(o.cash-due)}.` : '') : ` Uang ${rp(o.cash)} kurang ${rp(due-o.cash)}, mohon disiapkan.`));
+  } else {
+    payInstruction(o);
+    if(old.length) bot(`Pengingat: masih ada tagihan ${old.map(d=>`#${d.id} ${rp(d.total)}`).join(', ')} yang belum dibayar ya Kak 🙏`);
+  }
+  flash(o.id);
+}
+
+/* ===== BAYAR NANTI (rumah kosong) ===== */
+function laterOptions(o){
+  S.expectLater = o.id;
+  bot(`Pembayaran #${o.id} **${rp(o.total)}** bisa dengan:\n• **transfer** atau **QRIS** sekarang\n• **tunai**: kurir mampir lagi, atau dibayar sekalian di pesanan berikutnya\n\nBalas: transfer / qris / tunai 🙏`);
+}
+function payNextOrder(o){
+  S.expectLater = null;
+  o.pay = 'tunai'; o.cash = null; o.collect = false; o.payNext = true;
+  bot(`Siap Kak ${o.name} 🙏 Tagihan #${o.id} **${rp(o.total)}** dibayar sekalian saat pesanan berikutnya ya. Kurir tidak perlu mampir khusus.`);
+}
+function settleLater(o, pay){
+  o.payNext = false;
+  S.expectLater = null;
+  if(pay==='tunai'){
+    o.pay = 'tunai'; o.collect = true; flash(o.id);
+    return bot(`Siap Kak ${o.name} 🙏 Kurir ${COURIER} akan mampir lagi untuk ambil pembayaran **${rp(o.total)}** (#${o.id}). Bisa juga dibayar sekalian saat pesan galon berikutnya.`);
+  }
+  o.pay = pay; o.collect = false; o.cash = null;
+  payInstruction(o);
+}
+
+function updateOrder(o, {addr, items, pay, cash}){
+  const changes = [], onTheWay = o.status === 'berangkat';
+  if((addr || items.length) && onTheWay){
+    bot(`Maaf Kak, kurir ${COURIER} sudah dalam perjalanan, jadi alamat/isi pesanan tidak bisa diubah lewat bot. Sudah kami teruskan ke admin 🙏`);
+    addAlert(o.id, 'Minta ubah alamat/isi pesanan saat kurir sudah berangkat');
+    addr = null; items = [];
+  }
+  if(items.length){ o.items = items; o.total = totalOf(items); changes.push(`Isi pesanan → ${itemsText(items)} (total ${rp(o.total)})`); }
+  if(addr){ o.addr = addr; changes.push(`Alamat → ${addr}`); }
+  if(pay && pay !== o.pay){
+    o.pay = pay;
+    if(pay !== 'tunai'){ o.cash = null; changes.push(`Pembayaran → ${pay.toUpperCase()}. Tidak perlu tagih tunai`); }
+  }
+  if(cash != null){ o.pay = 'tunai'; o.cash = cash === 'pas' ? o.total : cash; }
+  if(o.pay === 'tunai'){
+    if(o.cash == null){ S.expectCash = o.id; changes.push(`Pembayaran → TUNAI ${rp(o.total)} (pecahan uang menyusul)`); }
+    else if(o.cash < o.total){ o.cash = null; S.expectCash = o.id; bot(`Maaf Kak, uangnya kurang dari total ${rp(o.total)}. Pecahan berapa ya?`); }
+    else if(pay || cash != null || items.length){ S.expectCash = null; changes.push(`TAGIH TUNAI ${rp(o.total)} · pelanggan pakai uang ${rp(o.cash)} → bawa kembalian ${rp(o.cash - o.total)}`); }
+  }
+  if(!changes.length){ if(!(addr||items.length) || onTheWay) return; }
+  if(!changes.length) return;
+  o.pending = '⚠️ UPDATE dari pelanggan:\n' + changes.join('\n');
+  if(profile()) Object.assign(profile(), {pay:o.pay, address:o.addr, last:o.items});
+  flash(o.id);
+  bot(`Siap Kak ${o.name}, perubahan pesanan #${o.id} sudah kami kirim ke kurir ${COURIER}:\n• ${changes.join('\n• ')}\n\nMenunggu kurir konfirmasi ya 🙏`);
+  if(pay === 'transfer' || pay === 'qris') payInstruction(o);
+  if(o.pay === 'tunai' && o.cash == null) bot(`Uangnya pecahan berapa Kak? Biar kurir siapkan kembalian 🙏 (balas **pas** kalau uang pas)`);
+}
+
+/* ===== PAYMENT ===== */
+function sendProof(){
+  const o = S.orders.find(x => x.pay==='transfer' && x.payStatus==='unpaid' && x.status!=='batal');
+  if(o && o.payLater) o.collect = false;
+  if(!o) return toast('Tidak ada pesanan transfer yang menunggu pembayaran');
+  S.chat.push({from:'me', proof:`Ke ${BANK[0]}\n${rp(o.total)} · Galon #${o.id}`, text:'', time:now()});
+  o.payStatus = 'waiting';
+  bot(`Terima kasih Kak, bukti transfer ${rp(o.total)} untuk #${o.id} sudah kami terima 🙏 Sedang dicek admin.`);
+  save(); renderAll();
+}
+function payQris(id){
+  const o = findO(id); if(!o || o.payStatus==='paid') return;
+  o.payStatus = 'paid'; sys(`Pembayaran QRIS ${rp(o.total)} berhasil`);
+  bot(`✅ Pembayaran QRIS ${rp(o.total)} untuk #${o.id} terverifikasi otomatis. Terima kasih Kak!`);
+  save(); renderAll();
+}
+function verifyTf(id){
+  const o = findO(id); o.payStatus = 'paid';
+  bot(`✅ Pembayaran transfer ${rp(o.total)} untuk #${o.id} sudah diverifikasi admin. Terima kasih Kak ${o.name}!`);
+  save(); renderAll(); toast('Transfer #' + id + ' diverifikasi');
+}
+
+/* ===== COURIER ===== */
+function courierAct(id, action){
+  const o = findO(id);
+  if(o.pending && action!=='ack') return toast('Konfirmasi update pelanggan dulu');
+  if(action==='ack'){
+    const wasCancel = o.status==='batal'; o.pending = null;
+    if(!wasCancel) bot(`✅ Kurir ${COURIER} sudah membaca & konfirmasi perubahan pesanan #${o.id}.`);
+  }
+  if(action==='accept'){ o.status='diterima'; o.courier=COURIER; bot(`Pesanan #${o.id} sudah diambil kurir **${COURIER}** 🛵 Segera diantar ya Kak.`); }
+  if(action==='go'){ o.status='berangkat'; bot(`Kurir ${COURIER} sedang menuju **${o.addr}** 🛵`); }
+  if(action==='collected'){
+    const c = $('col_'+id);
+    if(!c || !c.checked) return toast('Centang dulu: uang tagihan sudah diterima');
+    o.payStatus = 'paid'; o.collect = false;
+    bot(`Pembayaran tunai ${rp(o.total)} untuk #${o.id} sudah diterima kurir ${COURIER} ✅ Terima kasih Kak ${o.name} 🙏`);
+  }
+  if(action==='done'){
+    const due = dueOf(o);
+    if(o.pay==='tunai'){
+      const c = $('cash_'+id);
+      if(!c || !c.checked) return toast('Centang dulu: uang tunai sudah diterima, atau pilih "Rumah kosong · bayar nanti"');
+      o.payStatus = 'paid';
+      arrearsOf(o).forEach(d => { d.payStatus = 'paid'; d.collect = false; });
+    }
+    o.status = 'selesai';
+    let msg = `Pesanan #${o.id} sudah diterima ✅`;
+    if(o.pay==='tunai') msg += `\nPembayaran tunai ${rp(due)}${due>o.total ? ' (termasuk tagihan sebelumnya)' : ''} sudah diterima kurir${o.cash>due ? `, kembalian ${rp(o.cash-due)}` : ''}.`;
+    bot(msg + `\nTerima kasih Kak ${o.name} 💧`);
+    if(o.pay!=='tunai' && o.payStatus!=='paid') bot(`Untuk pembayaran ${rp(o.total)}, silakan selesaikan lewat ${o.pay==='qris'?'QRIS di atas':'transfer ke '+BANK[0]} ya Kak. Abaikan jika sudah bayar 🙏`);
+  }
+  save(); renderAll();
+}
+let laterOpen = null;
+function openLater(id){ laterOpen = laterOpen===id ? null : id; renderCourier(); }
+function knock(id){
+  const o = findO(id);
+  S.expectDrop = id;
+  bot(`Kak ${o.name}, kurir ${COURIER} sudah sampai di **${o.addr}**, tapi rumahnya sepertinya kosong 🙏 Galon boleh ditaruh di depan pintu / dititip, dan bayarnya belakangan?`);
+  save(); renderAll(); toast('Pesan terkirim ke pelanggan');
+}
+function laterConfirm(id){
+  const o = findO(id);
+  o.dropPlace = $('place_'+id).value; o.status = 'selesai'; o.payLater = true; o.payStatus = 'unpaid'; laterOpen = null;
+  bot(`Kak ${o.name}, galon #${o.id} sudah diantar dan **${o.dropPlace}** karena rumah sedang kosong 🏠`);
+  laterOptions(o);
+  save(); renderAll(); toast('Pesanan #' + id + ' dicatat sebagai bayar nanti');
+}
+function remind(id){ const o = findO(id); bot(`Halo Kak ${o.name} 🙏 Pengingat tagihan galon #${o.id} sebesar **${rp(o.total)}** belum dibayar.`); if(!o.collect || o.pay!=='tunai') laterOptions(o); save(); renderAll(); toast('Pengingat terkirim'); }
+function markPaid(id){ const o = findO(id); o.payStatus = 'paid'; o.collect = false; bot(`✅ Pembayaran #${o.id} ${rp(o.total)} sudah kami terima. Terima kasih Kak ${o.name}!`); save(); renderAll(); }
+
+function flash(id){ setTimeout(()=>{ const el=document.querySelector(`[data-task="${id}"]`); if(el){ el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1800); } },50); $('dotCour').style.display='block'; }
+
+function renderCourier(){
+  const list = S.orders.filter(o => (o.status!=='selesai' && !(o.status==='batal' && !o.pending)) || (o.status==='selesai' && o.collect && o.payStatus!=='paid'));
+  $('courCount').textContent = list.length ? list.length + ' tugas aktif' : '';
+  $('clist').innerHTML = list.length ? list.map(o => {
+    if(o.status==='selesai') return `<div class="task" data-task="${o.id}">
+      <div class="row"><h3>#${o.id} · Tagihan</h3><span class="st ps-unpaid">Ambil pembayaran</span></div>
+      <div>👤 <b>${esc(o.name)}</b> · ${o.phone}<br>📍 ${esc(o.addr)}<br>💧 ${itemsText(o.items)} (sudah diantar, ${esc(o.dropPlace||'')})</div>
+      <div class="money cash">💵 AMBIL PEMBAYARAN TUNAI ${rp(o.total)}</div>
+      <div class="acts"><label class="chk"><input type="checkbox" id="col_${o.id}"> Uang ${rp(o.total)} diterima</label><button class="btn b-wa" onclick="courierAct(${o.id},'collected')">Tagihan Lunas</button></div>
+    </div>`;
+    const locked = !!o.pending;
+    const due = dueOf(o), arr = arrearsOf(o);
+    let money;
+    if(o.pay==='tunai') money = `<div class="money cash">💵 TAGIH TUNAI ${rp(due)}${arr.length ? `<br><span style="font-weight:500">= pesanan ini ${rp(o.total)} + tagihan lama ${arr.map(d=>`#${d.id} ${rp(d.total)}`).join(', ')}</span>` : ''}${o.cash ? (o.cash>=due ? `<br>Uang pelanggan ${rp(o.cash)} → <u>bawa kembalian ${rp(o.cash-due)}</u>` : `<br>Uang pelanggan ${rp(o.cash)}, kurang ${rp(due-o.cash)}`) : '<br>Pecahan uang: menunggu info pelanggan'}</div>`;
+    else money = o.payStatus==='paid' ? `<div class="money paid">✅ ${o.pay.toUpperCase()} · SUDAH LUNAS, jangan tagih</div>` : `<div class="money tf">🏦 ${o.pay.toUpperCase()} · ${o.payStatus==='waiting'?'bukti dikirim, dicek admin':'belum bayar'} · jangan tagih tunai</div>`;
+    const upd = o.pending ? `<div class="update">${fmt(o.pending)}<button class="btn b-warn" onclick="courierAct(${o.id},'ack')">Saya mengerti</button></div>` : '';
+    let acts = '';
+    if(o.status==='baru') acts = `<button class="btn b-wa" ${locked?'disabled':''} onclick="courierAct(${o.id},'accept')">Terima Tugas</button>`;
+    if(o.status==='diterima') acts = `<button class="btn b-blue" ${locked?'disabled':''} onclick="courierAct(${o.id},'go')">Berangkat</button>`;
+    if(o.status==='berangkat'){
+      acts = (o.pay==='tunai' ? `<label class="chk"><input type="checkbox" id="cash_${o.id}" ${locked?'disabled':''}> Uang ${rp(due)} diterima${o.cash>due?` & kembalian ${rp(o.cash-due)} diberikan`:''}</label>` : '') + `<button class="btn b-wa" ${locked?'disabled':''} onclick="courierAct(${o.id},'done')">Selesai Diantar</button>`;
+      if(o.pay==='tunai') acts += `<button class="btn b-ghost" ${locked?'disabled':''} onclick="knock(${o.id})">📞 Kabari pelanggan</button><button class="btn b-ghost" ${locked?'disabled':''} onclick="openLater(${o.id})">🏠 Rumah kosong · bayar nanti</button>`;
+      if(laterOpen===o.id) acts += `<div class="chk" style="flex-basis:100%;flex-wrap:wrap">Barang <select id="place_${o.id}" class="mini">${(o.dropRequest ? [`ditaruh sesuai permintaan ("${o.dropRequest}")`] : []).concat(DROP).map(d=>`<option>${esc(d)}</option>`).join('')}</select><button class="btn b-warn" onclick="laterConfirm(${o.id})">Konfirmasi, bayar nanti</button></div>`;
+    }
+    return `<div class="task" data-task="${o.id}">
+      <div class="row"><h3>#${o.id}</h3><span class="st st-${o.status}">${STATUS[o.status]}</span></div>
+      <div>👤 <b>${esc(o.name)}</b> · ${o.phone}<br>📍 ${esc(o.addr)}<br>💧 ${itemsText(o.items)}</div>
+      ${o.status!=='batal' ? money : ''}${upd}
+      ${o.status!=='batal' ? `<div class="acts">${acts}</div>` : ''}
+      ${locked && o.status!=='batal' ? '<div class="meta">Konfirmasi update dulu sebelum lanjut.</div>' : ''}
+    </div>`;
+  }).join('') : '<div class="empty">Belum ada tugas. Buat pesanan lewat chat pelanggan 📱</div>';
+}
+
+/* ===== ADMIN ===== */
+function addAlert(orderId, text){ S.alerts.unshift({id:Date.now(), orderId, text, time:now()}); }
+function closeAlert(id){ S.alerts = S.alerts.filter(a => a.id !== id); save(); renderAll(); }
+function deposit(id){ findO(id).cashDeposited = true; save(); renderAll(); toast('Setoran tunai #' + id + ' diterima'); }
+function renderAdmin(){
+  const valid = S.orders.filter(o => o.status!=='batal');
+  $('kOrd').textContent = valid.length;
+  $('kRev').textContent = rp(valid.filter(o=>o.payStatus==='paid').reduce((a,o)=>a+o.total,0));
+  $('kCash').textContent = rp(valid.filter(o=>o.pay==='tunai'&&o.payStatus==='paid'&&!o.cashDeposited).reduce((a,o)=>a+o.total,0));
+  $('kVerif').textContent = valid.filter(o=>o.payStatus==='waiting').length;
+  $('kDebt').textContent = rp(debts().reduce((a,o)=>a+o.total,0));
+  $('kCust').textContent = Object.keys(S.customers).length;
+  $('alerts').innerHTML = S.alerts.map(a => `<div class="alert"><span>🚨 <b>${a.time}</b> ${a.orderId?'#'+a.orderId+' · ':''}${esc(a.text)}</span><button class="btn b-ghost" onclick="closeAlert(${a.id})">Selesai ditangani</button></div>`).join('');
+  $('otable').innerHTML = S.orders.length ? `<table><thead><tr><th>No.</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Pembayaran</th><th>Status Bayar</th><th>Status Antar</th><th>Aksi</th></tr></thead><tbody>${
+    S.orders.map(o => `<tr><td><b>#${o.id}</b></td><td>${esc(o.name)}<br><span class="meta">${esc(o.addr)}</span></td><td>${itemsText(o.items)}</td><td><b>${rp(o.total)}</b></td>
+      <td>${payLabel(o)}</td><td><span class="st ps-${o.payStatus}">${payBadge(o)}</span>${o.dropPlace?`<br><span class="meta">🏠 ${esc(o.dropPlace)}</span>`:''}</td>
+      <td><span class="st st-${o.status}">${STATUS[o.status]}</span>${o.pending&&o.status!=='batal'?'<br><span class="meta" style="color:var(--red)">⚠️ update belum dikonfirmasi kurir</span>':''}</td>
+      <td>${o.payStatus==='waiting'?`<button class="btn b-blue" onclick="verifyTf(${o.id})">Verifikasi</button>`:''}${o.pay==='tunai'&&o.payStatus==='paid'&&!o.cashDeposited?`<button class="btn b-ghost" onclick="deposit(${o.id})">Terima setoran</button>`:''}${o.cashDeposited?'<span class="meta">✓ sudah setor</span>':''}${o.payLater&&o.payStatus==='unpaid'?`<button class="btn b-ghost" onclick="remind(${o.id})">Kirim pengingat</button> <button class="btn b-ghost" onclick="markPaid(${o.id})">Tandai lunas</button>`:''}</td></tr>`).join('')
+  }</tbody></table>` : '<div class="empty">Belum ada pesanan.</div>';
+}
+
+/* ===== UI ===== */
+function renderChips(){ $('chips').innerHTML = CHIPS.map(c => `<button class="chip" type="button">${esc(c)}</button>`).join(''); [...$('chips').children].forEach((b,i)=>b.onclick=()=>send(CHIPS[i])); }
+function renderAll(){ renderChat(); renderCourier(); renderAdmin(); }
+function showTab(btn){ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b===btn)); document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on', p.id===btn.dataset.p)); if(btn.dataset.p==='pCour') $('dotCour').style.display='none'; }
+function resetDemo(){ localStorage.removeItem('gb_state'); S = fresh(); welcome(); save(); renderAll(); toast('Demo direset'); }
+function welcome(){ S.chat.push({from:'bot', time:now(), text:'Halo Kak, selamat datang di Depot Segar Jaya 🙏 Saya bot pemesanan otomatis 24 jam.\n\n' + MENU()}); }
+
+if(!S.chat.length) welcome();
+renderChips(); renderAll(); save();
+</script>
+</body>
+</html>
